@@ -498,14 +498,27 @@ function onSrch(v){srch=v.toLowerCase();openTeam=null;renderTeams()}
 
 // ── SHARE ──
 function share(type){
-  let lines=[`*Copa 2026 – Figurinhas ${type==='miss'?'Faltantes':'Repetidas'}*\n`];
+  // Removi o \n no final do título para o espaçamento duplo funcionar perfeitamente
+  let lines=[`*Copa 2026 – Figurinhas ${type==='miss'?'Faltantes':'Repetidas'}*`];
+  
   TEAMS.forEach(t=>{
     let items=[];
-    for(let i=1;i<=t.count;i++){const s=gS(t.code,i);if(type==='miss'&&s===0)items.push(t.code+i);if(type==='dup'&&s===2)items.push(t.code+i);}
-    if(items.length)lines.push(`*${t.name}:* ${items.join(', ')}`);
+    for(let i=1;i<=t.count;i++){
+      const s=gS(t.code,i);
+      if(type==='miss'&&s===0)items.push(t.code+i);
+      if(type==='dup'&&s===2)items.push(t.code+i);
+    }
+    if(items.length){
+      // Verifica se o time tem bandeira. Se sim, coloca ela + espaço. Se não (ex: Coca-Cola), deixa vazio.
+      const flag = t.flag ? t.flag + ' ' : '';
+      lines.push(`*${flag}${t.name}:* ${items.join(', ')}`);
+    }
   });
+  
   if(lines.length===1){toast('Nenhuma figurinha nessa categoria');return;}
-  window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank');
+  
+  // O join('\n\n') é o que garante a quebra de duas linhas (o espaço extra) entre cada time
+  window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n\n')),'_blank');
 }
 
 // ── PAGES ──
