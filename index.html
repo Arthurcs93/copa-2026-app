@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Copa 2026">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Copa 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg:#f0f4f8;
+  --surface:#fff;
+  --border:#e2e8f0;
+  --border2:#cbd5e0;
+  --blue:#2563eb;
+  --text:#1e293b;
+  --text2:#64748b;
+  --text3:#94a3b8;
+  --green:#16a34a;
+  --green-bg:#f0fdf4;
+  --green-bd:#86efac;
+  --gold:#d97706;
+  --gold-bg:#fffbeb;
+  --gold-bd:#fcd34d;
+  --red:#dc2626;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+
+/* ── HEADER ── */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px 12px;position:sticky;top:0;z-index:50}
+.hdr-row{display:flex;align-items:center;justify-content:space-between}
+.hdr h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.hdr h1 span{color:var(--blue)}
+.hdr-sub{font-size:11px;color:var(--text3);margin-top:1px;font-weight:500;letter-spacing:.3px}
+
+/* ── STATS ── */
+.stats{display:flex;gap:6px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto}
+.stat{background:var(--bg);border-radius:10px;padding:6px 12px;text-align:center;flex-shrink:0;min-width:54px}
+.stat .v{font-size:16px;font-weight:700;line-height:1.2;display:block}
+.stat .l{font-size:10px;color:var(--text3);font-weight:500}
+.s-g .v{color:var(--green)}.s-r .v{color:var(--red)}.s-o .v{color:var(--gold)}.s-b .v{color:var(--blue)}
+
+/* ── FILTERS ── */
+.filters{display:flex;gap:6px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto}
+.flt{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.flt.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ── SHARE ── */
+.share{display:flex;gap:8px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.wbtn{flex:1;background:#25d366;border:none;border-radius:10px;padding:9px 8px;color:#fff;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.wbtn.alt{background:#128c7e}
+.wbtn svg{width:13px;height:13px;flex-shrink:0}
+
+/* ── SEARCH ── */
+.srch{padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.srch input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;outline:none;transition:border-color .15s}
+.srch input::placeholder{color:var(--text3)}
+.srch input:focus{border-color:var(--blue)}
+
+/* ── CONTENT ── */
+.content{padding:14px 16px 90px}
+.sec{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+.legend{display:flex;gap:12px;margin-bottom:12px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text3);font-weight:500}
+.ldot{width:8px;height:8px;border-radius:3px}
+
+/* ── SPECIAL cards (full width) ── */
+.spc-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:visible;margin-bottom:8px;box-shadow:var(--sh)}
+.spc-card.open{border-color:var(--blue)}
+
+/* ── TEAM GRID ── */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ── TEAM CARD ── */
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:visible;box-shadow:var(--sh);transition:border-color .15s}
+.tcard.open{border-color:var(--blue)}
+
+/* ── CARD HEADER ── */
+.chdr{padding:12px 12px 10px;cursor:pointer}
+.ctop{display:flex;align-items:center;gap:8px}
+.cflag{font-size:20px;line-height:1;flex-shrink:0}
+.cmeta{flex:1;min-width:0}
+.cname{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.csub{font-size:10px;color:var(--text3);font-weight:500;font-family:'DM Mono',monospace}
+.carr{font-size:10px;color:var(--text3);transition:transform .2s,color .2s;flex-shrink:0;margin-left:auto}
+.open .carr{transform:rotate(180deg);color:var(--blue)}
+.cbar-wrap{margin-top:8px}
+.cbar{height:3px;background:var(--border);border-radius:3px;overflow:hidden}
+.cbar-fill{height:100%;background:var(--blue);border-radius:3px;transition:width .3s}
+.cpct{font-size:10px;color:var(--text3);margin-top:3px;font-weight:500}
+
+/* ── STICKER PANEL ── */
+.spanel{
+  display:none;
+  border-top:1px solid var(--border);
+  background:var(--bg);
+  border-radius:0 0 13px 13px;
+  padding:10px;
+}
+.spanel.open{display:block}
+.phint{font-size:10px;color:var(--text3);text-align:center;margin-bottom:8px;font-weight:500}
+
+.sg{
+  display:grid;
+  gap:4px;
+  width:100%;
+}
+.sg5{grid-template-columns:repeat(5,1fr)}
+.sg7{grid-template-columns:repeat(7,1fr)}
+
+.stk{
+  background:var(--surface);
+  border:1.5px solid var(--border2);
+  border-radius:7px;
+  padding:5px 1px 4px;
+  text-align:center;
+  cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  aspect-ratio:1/1;
+  position:relative;
+  user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;
+  min-width:0;
+}
+.stk.own{background:var(--green-bg);border-color:var(--green-bd)}
+.stk.dup{background:var(--gold-bg);border-color:var(--gold-bd)}
+.sdot{width:5px;height:5px;border-radius:50%;background:var(--border2);flex-shrink:0}
+.stk.own .sdot{background:var(--green)}
+.stk.dup .sdot{background:var(--gold)}
+.scode{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1}
+.scc{font-size:6px;font-weight:600;font-family:'DM Mono',monospace;color:var(--text3);opacity:.75;white-space:nowrap}
+.scn{font-size:9px;font-weight:800;font-family:'DM Mono',monospace;color:var(--text3);white-space:nowrap}
+.stk.own .scc,.stk.own .scn{color:var(--green)}
+.stk.dup .scc,.stk.dup .scn{color:var(--gold)}
+
+.dbadge{display:none;position:absolute;top:-4px;right:-4px;background:var(--gold);color:#fff;font-size:7px;font-weight:800;width:13px;height:13px;border-radius:50%;align-items:center;justify-content:center;font-family:'DM Mono',monospace}
+.stk.dup .dbadge{display:flex}
+
+/* ── PAGES ── */
+.page{display:none}.page.on{display:block}
+
+/* ── PROGRESS ── */
+.ppage{padding:14px 16px 90px}
+.pbig{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center;margin-bottom:14px;box-shadow:var(--sh)}
+.pbig .pnum{font-size:52px;font-weight:700;color:var(--blue);line-height:1;letter-spacing:-2px}
+.pbig .plbl{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:4px}
+.pbar{height:8px;background:var(--border);border-radius:8px;overflow:hidden;margin:14px 0 6px}
+.pbar-fill{height:100%;background:var(--blue);border-radius:8px;transition:width .5s}
+.pfrac{font-size:12px;font-weight:600;color:var(--text2)}
+.pitem{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:6px;box-shadow:var(--sh)}
+.pit-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.pit-name{font-size:12px;font-weight:600}
+.pit-cnt{font-size:11px;color:var(--text3);font-weight:500;font-family:'DM Mono',monospace}
+.pit-bar{height:4px;background:var(--border);border-radius:4px;overflow:hidden}
+.pit-fill{height:100%;background:var(--blue);border-radius:4px}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;padding:8px 0 env(safe-area-inset-bottom,8px);z-index:50}
+.nitem{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:2px}
+.nitem svg{width:20px;height:20px;color:var(--text3)}
+.nitem span{font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.3px}
+.nitem.on svg{color:var(--blue)}.nitem.on span{color:var(--blue)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--text);color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;font-weight:600;opacity:0;transition:all .25s;z-index:300;white-space:nowrap;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.empty{grid-column:span 2;text-align:center;padding:24px;font-size:13px;color:var(--text3);font-weight:500}
+::-webkit-scrollbar{display:none}
+
+/* gear button in header */
+.gear-btn{display:none}
+.install-banner{display:none;background:var(--blue);color:#fff;padding:10px 16px;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.install-banner.show{display:flex}
+.install-banner p{font-size:12px;font-weight:600;flex:1}
+.install-banner button{background:#fff;color:var(--blue);border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.install-banner .ib-close{background:transparent;color:#fff;font-size:16px;padding:4px;min-width:auto}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-row">
+    <div>
+      <h1>Copa <span>2026</span></h1>
+      <div class="hdr-sub">CONTROLE DE FIGURINHAS</div>
+    </div>
+    <div style="display:flex;align-items:center">
+      <button class="gear-btn" onclick="openApiModal()" title="Configurar chave de API">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="install-banner" id="installBanner">
+  <p>Instale o app na tela inicial para melhor experiência</p>
+  <button onclick="doInstall()">Instalar</button>
+  <button class="ib-close" onclick="dismissInstall()">✕</button>
+</div>
+
+<div class="stats">
+  <div class="stat s-g"><span class="v" id="sOwn">0</span><span class="l">Tenho</span></div>
+  <div class="stat s-r"><span class="v" id="sMis">0</span><span class="l">Faltam</span></div>
+  <div class="stat s-o"><span class="v" id="sDup">0</span><span class="l">Repetidas</span></div>
+  <div class="stat">   <span class="v" id="sTot">0</span><span class="l">Total</span></div>
+  <div class="stat s-b"><span class="v" id="sPct">0%</span><span class="l">Completo</span></div>
+</div>
+
+<div class="page on" id="pgHome">
+  <div class="filters">
+    <button class="flt on" onclick="setFlt('all',this)">Todas</button>
+    <button class="flt" onclick="setFlt('miss',this)">Faltantes</button>
+    <button class="flt" onclick="setFlt('own',this)">Tenho</button>
+    <button class="flt" onclick="setFlt('dup',this)">Repetidas</button>
+    <button class="flt" onclick="setFlt('done',this)">Completas</button>
+    <button class="flt" onclick="setFlt('inc',this)">Incompletas</button>
+  </div>
+  <div class="share">
+    <button class="wbtn" onclick="share('miss')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+      Compartilhar Faltantes
+    </button>
+    <button class="wbtn alt" onclick="share('dup')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+      Compartilhar Repetidas
+    </button>
+  </div>
+  <div class="srch"><input type="text" placeholder="Buscar seleção..." oninput="onSrch(this.value)"></div>
+  <div class="content">
+    <div class="legend">
+      <div class="leg"><div class="ldot" style="background:var(--border2)"></div>Faltante</div>
+      <div class="leg"><div class="ldot" style="background:var(--green)"></div>Tenho</div>
+      <div class="leg"><div class="ldot" style="background:var(--gold)"></div>Repetida</div>
+    </div>
+    <div class="sec" style="margin-bottom:8px">Especiais</div>
+    <div id="specSec" style="margin-bottom:16px"></div>
+    <div class="sec" style="margin-bottom:8px">Seleções</div>
+    <div class="tgrid" id="tgrid"></div>
+  </div>
+</div>
+
+<div class="page" id="pgProg">
+  <div class="ppage">
+    <div class="pbig">
+      <div class="pnum" id="bigPct">0%</div>
+      <div class="plbl">Álbum completo</div>
+      <div class="pbar"><div class="pbar-fill" id="bigBar" style="width:0%"></div></div>
+      <div class="pfrac" id="bigFrac">0 / 0 figurinhas</div>
+    </div>
+    <div class="sec" style="margin-bottom:8px">Por seleção</div>
+    <div id="progList"></div>
+  </div>
+</div>
+
+<div class="bnav">
+  <div class="nitem on" id="nHome" onclick="goPage('Home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Álbum</span>
+  </div>
+  <div class="nitem" id="nProg" onclick="goPage('Prog')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Progresso</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const TEAMS=[
+  {code:'FWC',name:'Fifa World Cup History',flag:'',count:20,sp:true},
+  {code:'MEX',name:'México',flag:'🇲🇽',count:20},
+  {code:'RSA',name:'África do Sul',flag:'🇿🇦',count:20},
+  {code:'KOR',name:'Coreia do Sul',flag:'🇰🇷',count:20},
+  {code:'CZE',name:'Rep. Tcheca',flag:'🇨🇿',count:20},
+  {code:'CAN',name:'Canadá',flag:'🇨🇦',count:20},
+  {code:'BIH',name:'Bósnia',flag:'🇧🇦',count:20},
+  {code:'QAT',name:'Catar',flag:'🇶🇦',count:20},
+  {code:'SUI',name:'Suíça',flag:'🇨🇭',count:20},
+  {code:'BRA',name:'Brasil',flag:'🇧🇷',count:20},
+  {code:'MAR',name:'Marrocos',flag:'🇲🇦',count:20},
+  {code:'HAI',name:'Haiti',flag:'🇭🇹',count:20},
+  {code:'SCO',name:'Escócia',flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',count:20},
+  {code:'USA',name:'Estados Unidos',flag:'🇺🇸',count:20},
+  {code:'PAR',name:'Paraguai',flag:'🇵🇾',count:20},
+  {code:'AUS',name:'Austrália',flag:'🇦🇺',count:20},
+  {code:'TUR',name:'Turquia',flag:'🇹🇷',count:20},
+  {code:'GER',name:'Alemanha',flag:'🇩🇪',count:20},
+  {code:'CUW',name:'Curaçao',flag:'🇨🇼',count:20},
+  {code:'CIV',name:'Costa do Marfim',flag:'🇨🇮',count:20},
+  {code:'ECU',name:'Equador',flag:'🇪🇨',count:20},
+  {code:'NED',name:'Holanda',flag:'🇳🇱',count:20},
+  {code:'JPN',name:'Japão',flag:'🇯🇵',count:20},
+  {code:'SWE',name:'Suécia',flag:'🇸🇪',count:20},
+  {code:'TUN',name:'Tunísia',flag:'🇹🇳',count:20},
+  {code:'BEL',name:'Bélgica',flag:'🇧🇪',count:20},
+  {code:'EGY',name:'Egito',flag:'🇪🇬',count:20},
+  {code:'IRN',name:'Irã',flag:'🇮🇷',count:20},
+  {code:'NZL',name:'Nova Zelândia',flag:'🇳🇿',count:20},
+  {code:'ESP',name:'Espanha',flag:'🇪🇸',count:20},
+  {code:'CPV',name:'Cabo Verde',flag:'🇨🇻',count:20},
+  {code:'KSA',name:'Arábia Saudita',flag:'🇸🇦',count:20},
+  {code:'URU',name:'Uruguai',flag:'🇺🇾',count:20},
+  {code:'FRA',name:'França',flag:'🇫🇷',count:20},
+  {code:'SEN',name:'Senegal',flag:'🇸🇳',count:20},
+  {code:'IRQ',name:'Iraque',flag:'🇮🇶',count:20},
+  {code:'NOR',name:'Noruega',flag:'🇳🇴',count:20},
+  {code:'ARG',name:'Argentina',flag:'🇦🇷',count:20},
+  {code:'ALG',name:'Argélia',flag:'🇩🇿',count:20},
+  {code:'AUT',name:'Áustria',flag:'🇦🇹',count:20},
+  {code:'JOR',name:'Jordânia',flag:'🇯🇴',count:20},
+  {code:'POR',name:'Portugal',flag:'🇵🇹',count:20},
+  {code:'COD',name:'Congo',flag:'🇨🇩',count:20},
+  {code:'UZB',name:'Uzbequistão',flag:'🇺🇿',count:20},
+  {code:'COL',name:'Colômbia',flag:'🇨🇴',count:20},
+  {code:'ENG',name:'Inglaterra',flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',count:20},
+  {code:'CRO',name:'Croácia',flag:'🇭🇷',count:20},
+  {code:'GHA',name:'Gana',flag:'🇬🇭',count:20},
+  {code:'PAN',name:'Panamá',flag:'🇵🇦',count:20},
+  {code:'CC', name:'Coca-Cola',flag:'',count:14,sp:true},
+];
+
+// ── STATE ──
+let ST={}, openTeam=null, flt='all', srch='';
+function load(){try{ST=JSON.parse(localStorage.getItem('c26')||'{}')}catch(e){ST={}}}
+function save(){localStorage.setItem('c26',JSON.stringify(ST))}
+function gS(c,n){return ST[c+n]||0}
+function sS(c,n,v){ST[c+n]=v;save()}
+function tOwn(t){let x=0;for(let i=1;i<=t.count;i++)if(gS(t.code,i)>=1)x++;return x}
+function tMis(t){let x=0;for(let i=1;i<=t.count;i++)if(gS(t.code,i)===0)x++;return x}
+function tDup(t){let x=0;for(let i=1;i<=t.count;i++)if(gS(t.code,i)===2)x++;return x}
+
+// ── STATS ──
+function updStats(){
+  let own=0,mis=0,dup=0,tot=0;
+  TEAMS.forEach(t=>{for(let i=1;i<=t.count;i++){tot++;const s=gS(t.code,i);if(s===1)own++;else if(s===2){own++;dup++;}else mis++;}});
+  document.getElementById('sOwn').textContent=own;
+  document.getElementById('sMis').textContent=mis;
+  document.getElementById('sDup').textContent=dup;
+  document.getElementById('sTot').textContent=tot;
+  const p=Math.round((own/tot)*100);
+  document.getElementById('sPct').textContent=p+'%';
+  document.getElementById('bigPct').textContent=p+'%';
+  document.getElementById('bigBar').style.width=p+'%';
+  document.getElementById('bigFrac').textContent=own+' / '+tot+' figurinhas';
+}
+
+// ── BUILD STICKER HTML ──
+function mkSt(t,wide){
+  let h=`<div class="sg ${wide?'sg7':'sg5'}">`;
+  for(let i=1;i<=t.count;i++){
+    const s=gS(t.code,i);
+    const cl=s===1?'own':s===2?'dup':'';
+    h+=`<div class="stk ${cl}" id="k-${t.code}-${i}"
+      onclick="tapSt('${t.code}',${i})"
+      oncontextmenu="lgSt(event,'${t.code}',${i})"
+      ontouchstart="stLong('${t.code}',${i})"
+      ontouchend="clLong()" ontouchmove="clLong()">
+      <div class="dbadge">+1</div>
+      <div class="sdot"></div>
+      <div class="scode"><span class="scc">${t.code}</span><span class="scn">${i}</span></div>
+    </div>`;
+  }
+  return h+'</div>';
+}
+
+// ── BUILD CARD HTML ──
+function mkCard(t,wide){
+  const own=tOwn(t),pct=Math.round((own/t.count)*100),isOpen=openTeam===t.code;
+  return `<div class="chdr" onclick="toggleT('${t.code}')">
+    <div class="ctop">
+      ${t.flag?`<div class="cflag">${t.flag}</div>`:''}
+      <div class="cmeta">
+        <div class="cname">${t.name}</div>
+        <div class="csub">${t.code} · ${own}/${t.count}</div>
+      </div>
+      <div class="carr" id="arr-${t.code}" style="${isOpen?'transform:rotate(180deg);color:var(--blue)':''}">▾</div>
+    </div>
+    <div class="cbar-wrap">
+      <div class="cbar"><div class="cbar-fill" id="bar-${t.code}" style="width:${pct}%"></div></div>
+      <div class="cpct" id="pct-${t.code}">${pct}% completo</div>
+    </div>
+  </div>
+  <div class="spanel${isOpen?' open':''}" id="pan-${t.code}">
+    <div class="phint">Toque: Tenho ➔ Repetida ➔ Faltante</div>
+    ${mkSt(t,wide)}
+  </div>`;
+}
+
+// ── RENDER ──
+function renderSpec(){
+  const sec=document.getElementById('specSec');
+  sec.innerHTML='';
+  TEAMS.filter(t=>t.sp).forEach(t=>{
+    const el=document.createElement('div');
+    el.className='spc-card'+(openTeam===t.code?' open':'');
+    el.id='card-'+t.code;
+    el.innerHTML=mkCard(t,true);
+    sec.appendChild(el);
+  });
+}
+
+function renderTeams(){
+  const grid=document.getElementById('tgrid');
+  const list=TEAMS.filter(t=>!t.sp).filter(t=>{
+    if(srch&&!t.name.toLowerCase().includes(srch)&&!t.code.toLowerCase().includes(srch))return false;
+    if(flt==='done') return tOwn(t)===t.count;
+    if(flt==='inc')  return tOwn(t)<t.count;
+    if(flt==='miss') return tMis(t)>0;
+    if(flt==='own')  return tOwn(t)>0;
+    if(flt==='dup')  return tDup(t)>0;
+    return true;
+  });
+  grid.innerHTML='';
+  if(!list.length){grid.innerHTML='<div class="empty">Nenhuma seleção encontrada</div>';return;}
+  list.forEach(t=>{
+    const el=document.createElement('div');
+    el.className='tcard'+(openTeam===t.code?' open':'');
+    el.id='card-'+t.code;
+    el.innerHTML=mkCard(t,false);
+    grid.appendChild(el);
+  });
+}
+
+function renderAll(){renderSpec();renderTeams();updStats()}
+
+// ── TOGGLE TEAM ──
+function toggleT(code){
+  openTeam=openTeam===code?null:code;
+  document.querySelectorAll('[id^="card-"]').forEach(card=>{
+    const c=card.id.slice(5);
+    const pan=document.getElementById('pan-'+c);
+    const arr=document.getElementById('arr-'+c);
+    if(c===openTeam){
+      card.classList.add('open');
+      if(pan)pan.classList.add('open');
+      if(arr){arr.style.transform='rotate(180deg)';arr.style.color='var(--blue)';}
+      setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'nearest'}),60);
+    } else {
+      card.classList.remove('open');
+      if(pan)pan.classList.remove('open');
+      if(arr){arr.style.transform='';arr.style.color='';}
+    }
+  });
+}
+
+// ── STICKER INTERACTIONS ──
+let ltimer=null,lfired=false;
+
+// Nova lógica de toque: Faltante(0) -> Tenho(1) -> Repetida(2) -> Faltante(0)
+function tapSt(c,n){
+  if(lfired){lfired=false;return;}
+  const s = gS(c,n);
+  sS(c, n, s === 0 ? 1 : s === 1 ? 2 : 0);
+  rfSt(c,n); rfBar(c); updStats();
+}
+
+function lgSt(e,c,n){e.preventDefault();sS(c,n,gS(c,n)===2?1:2);rfSt(c,n);rfBar(c);updStats()}
+function stLong(c,n){
+  lfired=false;clLong();
+  ltimer=setTimeout(()=>{
+    lfired=true;
+    const s=gS(c,n);sS(c,n,s===2?1:2);rfSt(c,n);rfBar(c);updStats();
+    toast(s===2?'Marcada: Tenho':'Marcada: Repetida');
+    if(navigator.vibrate)navigator.vibrate(30);
+  },500);
+}
+function clLong(){if(ltimer){clearTimeout(ltimer);ltimer=null;}}
+function rfSt(c,n){
+  const el=document.getElementById(`k-${c}-${n}`);
+  if(!el)return;
+  const s=gS(c,n);el.className='stk '+(s===1?'own':s===2?'dup':'');
+}
+function rfBar(c){
+  const t=TEAMS.find(x=>x.code===c);if(!t)return;
+  const own=tOwn(t),pct=Math.round((own/t.count)*100);
+  const sub=document.querySelector(`#card-${c} .csub`);
+  const bar=document.getElementById('bar-'+c);
+  const pctEl=document.getElementById('pct-'+c);
+  if(sub)sub.textContent=`${t.code} · ${own}/${t.count}`;
+  if(bar)bar.style.width=pct+'%';
+  if(pctEl)pctEl.textContent=pct+'% completo';
+}
+
+// ── FILTERS ──
+function setFlt(f,el){flt=f;document.querySelectorAll('.flt').forEach(b=>b.classList.remove('on'));el.classList.add('on');openTeam=null;renderTeams()}
+function onSrch(v){srch=v.toLowerCase();openTeam=null;renderTeams()}
+
+// ── SHARE ──
+function share(type){
+  let lines=[`*Copa 2026 – Figurinhas ${type==='miss'?'Faltantes':'Repetidas'}*\n`];
+  TEAMS.forEach(t=>{
+    let items=[];
+    for(let i=1;i<=t.count;i++){const s=gS(t.code,i);if(type==='miss'&&s===0)items.push(t.code+i);if(type==='dup'&&s===2)items.push(t.code+i);}
+    if(items.length)lines.push(`*${t.name}:* ${items.join(', ')}`);
+  });
+  if(lines.length===1){toast('Nenhuma figurinha nessa categoria');return;}
+  window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank');
+}
+
+// ── PAGES ──
+function goPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.nitem').forEach(x=>x.classList.remove('on'));
+  document.getElementById('pg'+p).classList.add('on');
+  document.getElementById('n'+p).classList.add('on');
+  if(p==='Prog')renderProg();
+}
+function renderProg(){
+  updStats();
+  const list=document.getElementById('progList');
+  list.innerHTML='';
+  TEAMS.forEach(t=>{
+    const own=tOwn(t),pct=Math.round((own/t.count)*100);
+    list.innerHTML+=`<div class="pitem"><div class="pit-top"><div class="pit-name">${t.flag?t.flag+' ':''}${t.name}</div><div class="pit-cnt">${own}/${t.count}</div></div><div class="pit-bar"><div class="pit-fill" style="width:${pct}%"></div></div></div>`;
+  });
+}
+
+// ── TOAST ──
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ── PWA: INSTALL ──
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('installBanner').classList.add('show');
+});
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('installBanner').classList.remove('show');
+  deferredPrompt=null;
+});
+function doInstall(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{
+    deferredPrompt=null;
+    document.getElementById('installBanner').classList.remove('show');
+  });
+}
+function dismissInstall(){document.getElementById('installBanner').classList.remove('show');}
+
+// ── SERVICE WORKER ──
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+
+// ── INIT ──
+load();renderAll();
+</script>
+</body>
+</html>
